@@ -1,0 +1,756 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Mauro Andrade — Data Scientist, AI Engineer & BI Analyst. Goiânia, Brasil.">
+  <meta name="author" content="Mauro Andrade">
+  <title>Mauro Andrade | Data Scientist & AI Engineer</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+    :root {
+      --green:   #00FF41;
+      --green2:  #00CC2E;
+      --green3:  #006615;
+      --green4:  #003308;
+      --surface: rgba(0, 6, 0, 0.90);
+      --border:  #004400;
+      --font:    'Share Tech Mono', 'Courier New', monospace;
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      background: #000;
+      color: var(--green);
+      font-family: var(--font);
+      overflow-x: hidden;
+      line-height: 1.65;
+    }
+
+    /* ── Canvas Matrix ── */
+    #matrix-canvas {
+      position: fixed;
+      top: 0; left: 0;
+      width: 100%; height: 100%;
+      z-index: 0;
+      pointer-events: none;
+    }
+
+    /* ── Scanline overlay ── */
+    body::after {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background: repeating-linear-gradient(
+        0deg,
+        transparent, transparent 2px,
+        rgba(0,0,0,0.04) 2px, rgba(0,0,0,0.04) 4px
+      );
+      pointer-events: none;
+      z-index: 1;
+    }
+
+    nav, section, footer { position: relative; z-index: 2; }
+
+    /* ── NAV ── */
+    nav {
+      position: fixed;
+      top: 0; width: 100%;
+      background: rgba(0,0,0,0.92);
+      border-bottom: 1px solid var(--green3);
+      padding: 14px 48px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      z-index: 100;
+      backdrop-filter: blur(6px);
+    }
+
+    .nav-brand {
+      font-size: 1.05rem;
+      color: var(--green);
+      text-shadow: 0 0 12px var(--green);
+      letter-spacing: 3px;
+    }
+
+    .nav-links { display: flex; gap: 30px; }
+    .nav-links a {
+      color: var(--green2);
+      text-decoration: none;
+      font-size: 0.78rem;
+      letter-spacing: 2px;
+      transition: color .2s, text-shadow .2s;
+    }
+    .nav-links a:hover {
+      color: var(--green);
+      text-shadow: 0 0 8px var(--green);
+    }
+
+    /* ── HERO ── */
+    #hero {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 90px 24px 60px;
+    }
+
+    .hero-inner { max-width: 820px; }
+
+    .hero-matrix-title {
+      font-size: clamp(3.2rem, 9vw, 6.5rem);
+      letter-spacing: 10px;
+      color: var(--green);
+      text-shadow:
+        0 0 14px var(--green),
+        0 0 30px var(--green2),
+        0 0 60px rgba(0,255,65,.35),
+        0 0 100px rgba(0,255,65,.15);
+      animation: heroPulse 3.2s ease-in-out infinite;
+      margin-bottom: 22px;
+    }
+    @keyframes heroPulse {
+      0%,100% { text-shadow: 0 0 14px var(--green), 0 0 30px var(--green2), 0 0 60px rgba(0,255,65,.35); }
+      50%      { text-shadow: 0 0 22px var(--green), 0 0 50px var(--green2), 0 0 100px rgba(0,255,65,.55); }
+    }
+
+    .hero-subtitle {
+      font-size: 0.85rem;
+      color: var(--green3);
+      letter-spacing: 5px;
+      margin-bottom: 18px;
+    }
+
+    .hero-name {
+      font-size: clamp(1.5rem, 4vw, 2.4rem);
+      color: #CCFFCC;
+      letter-spacing: 7px;
+      margin-bottom: 18px;
+      text-shadow: 0 0 8px rgba(0,255,65,.4);
+    }
+
+    .hero-role-wrap {
+      font-size: 1.1rem;
+      color: var(--green2);
+      min-height: 1.8rem;
+      margin-bottom: 10px;
+      letter-spacing: 2px;
+    }
+    .hero-cursor {
+      animation: blink .8s step-end infinite;
+      color: var(--green);
+    }
+    @keyframes blink { 0%,100% { opacity:1; } 50% { opacity:0; } }
+
+    .hero-location {
+      font-size: .82rem;
+      color: var(--green3);
+      letter-spacing: 3px;
+      margin-bottom: 40px;
+    }
+
+    .hero-btns { display: flex; gap: 16px; justify-content: center; flex-wrap: wrap; }
+
+    .btn-main, .btn-ghost {
+      display: inline-block;
+      padding: 13px 32px;
+      text-decoration: none;
+      font-family: var(--font);
+      font-size: .88rem;
+      letter-spacing: 2.5px;
+      transition: all .25s;
+      cursor: pointer;
+    }
+    .btn-main {
+      background: var(--green);
+      color: #000;
+      border: 2px solid var(--green);
+      box-shadow: 0 0 22px rgba(0,255,65,.35);
+    }
+    .btn-main:hover {
+      background: transparent;
+      color: var(--green);
+      box-shadow: 0 0 40px rgba(0,255,65,.6);
+    }
+    .btn-ghost {
+      background: transparent;
+      color: var(--green);
+      border: 2px solid var(--green);
+    }
+    .btn-ghost:hover {
+      background: rgba(0,255,65,.08);
+      box-shadow: 0 0 22px rgba(0,255,65,.3);
+    }
+
+    .scroll-hint {
+      margin-top: 64px;
+      color: var(--green3);
+      font-size: 1.3rem;
+      animation: bounce 2.2s infinite;
+    }
+    @keyframes bounce { 0%,100% { transform:translateY(0); } 50% { transform:translateY(9px); } }
+
+    /* ── SECTIONS ── */
+    section:not(#hero) { padding: 110px 24px; }
+
+    .section-box {
+      max-width: 920px;
+      margin: 0 auto;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      padding: 54px 64px;
+      box-shadow:
+        0 0 50px rgba(0,255,65,.04),
+        inset 0 0 50px rgba(0,0,0,.4);
+    }
+
+    .section-title {
+      font-size: 1.2rem;
+      color: var(--green);
+      letter-spacing: 4px;
+      margin-bottom: 38px;
+      padding-bottom: 14px;
+      border-bottom: 1px solid var(--green3);
+      text-shadow: 0 0 10px rgba(0,255,65,.4);
+    }
+
+    /* ── ABOUT ── */
+    .about-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 24px 40px;
+    }
+    .info-label { color: var(--green3); font-size: .78rem; letter-spacing: 2px; margin-bottom: 3px; }
+    .info-value { color: #C8FFC8; font-size: .92rem; }
+    .info-value.online { color: var(--green); }
+
+    .about-quote {
+      margin-top: 30px;
+      padding: 16px 22px;
+      border-left: 3px solid var(--green);
+      color: var(--green2);
+      font-size: .88rem;
+      font-style: italic;
+      background: rgba(0,255,65,.03);
+    }
+
+    /* ── EDUCATION ── */
+    .edu-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 18px;
+    }
+    .edu-card {
+      border: 1px solid var(--border);
+      padding: 24px 22px;
+      background: rgba(0,255,65,.02);
+      transition: all .3s;
+      position: relative;
+      overflow: hidden;
+    }
+    .edu-card::after {
+      content: '';
+      position: absolute;
+      top: 0; left: -100%;
+      width: 100%; height: 2px;
+      background: linear-gradient(90deg, transparent, var(--green), transparent);
+      transition: left .5s;
+    }
+    .edu-card:hover { border-color: var(--green); box-shadow: 0 0 22px rgba(0,255,65,.1); }
+    .edu-card:hover::after { left: 100%; }
+
+    .edu-level {
+      display: inline-block;
+      font-size: .72rem;
+      padding: 2px 9px;
+      border: 1px solid var(--green3);
+      color: var(--green3);
+      letter-spacing: 1.5px;
+      margin-bottom: 12px;
+    }
+    .edu-sigla { font-size: 1.1rem; color: var(--green); margin-bottom: 5px; letter-spacing: 2px; }
+    .edu-nome { font-size: .76rem; color: var(--green3); margin-bottom: 10px; }
+    .edu-curso { font-size: .88rem; color: #C8FFC8; }
+
+    /* ── SKILLS ── */
+    .skill-group { margin-bottom: 28px; }
+    .skill-group-label {
+      font-size: .78rem;
+      color: var(--green3);
+      letter-spacing: 3px;
+      margin-bottom: 12px;
+    }
+    .tags { display: flex; flex-wrap: wrap; gap: 9px; }
+    .tag {
+      padding: 6px 14px;
+      border: 1px solid var(--border);
+      color: var(--green2);
+      font-size: .8rem;
+      letter-spacing: 1px;
+      cursor: default;
+      transition: all .2s;
+      font-family: var(--font);
+    }
+    .tag:hover {
+      border-color: var(--green);
+      color: var(--green);
+      background: rgba(0,255,65,.05);
+      box-shadow: 0 0 10px rgba(0,255,65,.1);
+    }
+
+    /* ── PROJECTS ── */
+    .proj-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(258px, 1fr));
+      gap: 18px;
+    }
+    .proj-card {
+      border: 1px solid var(--border);
+      padding: 26px 22px;
+      background: rgba(0,255,65,.02);
+      transition: all .3s;
+    }
+    .proj-card:hover {
+      border-color: var(--green);
+      box-shadow: 0 0 28px rgba(0,255,65,.12);
+      transform: translateY(-5px);
+    }
+    .proj-num { font-size: .72rem; color: var(--green3); letter-spacing: 2px; margin-bottom: 10px; }
+    .proj-title { font-size: .98rem; color: var(--green); margin-bottom: 10px; letter-spacing: 1px; }
+    .proj-desc { font-size: .8rem; color: #AAD8AA; margin-bottom: 14px; line-height: 1.65; }
+    .proj-tags { display: flex; flex-wrap: wrap; gap: 6px; }
+    .proj-tag {
+      font-size: .7rem;
+      padding: 2px 8px;
+      border: 1px solid var(--green4);
+      color: var(--green3);
+      font-family: var(--font);
+    }
+
+    /* ── CONTACT ── */
+    .cv-center { text-align: center; margin-bottom: 36px; }
+    .btn-cv {
+      display: inline-block;
+      padding: 15px 44px;
+      background: var(--green);
+      color: #000;
+      text-decoration: none;
+      font-family: var(--font);
+      font-size: .95rem;
+      letter-spacing: 3px;
+      border: 2px solid var(--green);
+      box-shadow: 0 0 35px rgba(0,255,65,.45);
+      transition: all .25s;
+    }
+    .btn-cv:hover {
+      background: transparent;
+      color: var(--green);
+      box-shadow: 0 0 60px rgba(0,255,65,.65);
+    }
+
+    .contact-links { display: flex; flex-wrap: wrap; gap: 14px; }
+    .contact-link {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 12px 20px;
+      border: 1px solid var(--border);
+      color: var(--green2);
+      text-decoration: none;
+      font-size: .84rem;
+      letter-spacing: 1.5px;
+      transition: all .2s;
+    }
+    .contact-link:hover {
+      border-color: var(--green);
+      color: var(--green);
+      box-shadow: 0 0 16px rgba(0,255,65,.15);
+    }
+
+    .contact-status {
+      margin-top: 30px;
+      text-align: center;
+      color: var(--green3);
+      font-size: .8rem;
+      letter-spacing: 2px;
+    }
+
+    /* ── FOOTER ── */
+    footer {
+      position: relative;
+      z-index: 2;
+      text-align: center;
+      padding: 50px 24px;
+      color: var(--green3);
+      font-size: .78rem;
+      border-top: 1px solid var(--green4);
+    }
+    .footer-quote { color: var(--green4); font-style: italic; max-width: 540px; margin: 0 auto 14px; line-height: 1.8; }
+    .footer-quote span { color: var(--green3); }
+
+    /* ── REVEAL ── */
+    .reveal {
+      opacity: 0;
+      transform: translateY(28px);
+      transition: opacity .7s ease, transform .7s ease;
+    }
+    .reveal.visible { opacity: 1; transform: translateY(0); }
+
+    /* ── MOBILE ── */
+    @media (max-width: 760px) {
+      nav { padding: 14px 20px; }
+      .nav-links { gap: 16px; }
+      .nav-links a { font-size: .68rem; }
+      .section-box { padding: 36px 22px; }
+      .about-grid { grid-template-columns: 1fr; }
+      .hero-matrix-title { letter-spacing: 4px; }
+    }
+    @media (max-width: 480px) {
+      .nav-links { display: none; }
+    }
+  </style>
+</head>
+<body>
+
+<canvas id="matrix-canvas"></canvas>
+
+<!-- ══════════ NAV ══════════ -->
+<nav>
+  <div class="nav-brand">> mhaurinho_</div>
+  <div class="nav-links">
+    <a href="#hero">INÍCIO</a>
+    <a href="#about">PERFIL</a>
+    <a href="#education">FORMAÇÃO</a>
+    <a href="#skills">STACK</a>
+    <a href="#projects">PROJETOS</a>
+    <a href="#contact">CONTATO</a>
+  </div>
+</nav>
+
+<!-- ══════════ HERO ══════════ -->
+<section id="hero">
+  <div class="hero-inner">
+    <div class="hero-matrix-title">THE MATRIX</div>
+    <div class="hero-subtitle">// WAKE UP, NEO... //</div>
+    <h1 class="hero-name">MAURO ANDRADE</h1>
+    <div class="hero-role-wrap">
+      <span id="typing-text"></span><span class="hero-cursor">█</span>
+    </div>
+    <div class="hero-location">> GOIÂNIA, GO — BRASIL</div>
+    <div class="hero-btns">
+      <a href="#contact" class="btn-main">> CONECTAR</a>
+      <a href="cv.pdf" download class="btn-ghost">> BAIXAR CV</a>
+    </div>
+    <div class="scroll-hint">▼</div>
+  </div>
+</section>
+
+<!-- ══════════ PERFIL ══════════ -->
+<section id="about">
+  <div class="section-box reveal">
+    <h2 class="section-title">[ 01 ] PERFIL</h2>
+    <div class="about-grid">
+      <div>
+        <div style="margin-bottom:18px">
+          <div class="info-label">NOME</div>
+          <div class="info-value">Mauro Andrade</div>
+        </div>
+        <div style="margin-bottom:18px">
+          <div class="info-label">ALIAS</div>
+          <div class="info-value">mhaurinho</div>
+        </div>
+        <div style="margin-bottom:18px">
+          <div class="info-label">LOCALIZAÇÃO</div>
+          <div class="info-value">Goiânia, GO — Brasil</div>
+        </div>
+        <div>
+          <div class="info-label">STATUS</div>
+          <div class="info-value online">ONLINE ▓▓▓▓▓▓▓▓▓▓ 100%</div>
+        </div>
+      </div>
+      <div>
+        <div style="margin-bottom:18px">
+          <div class="info-label">ROLE</div>
+          <div class="info-value">Data Scientist &amp; AI Engineer</div>
+        </div>
+        <div style="margin-bottom:18px">
+          <div class="info-label">ESPECIALIDADE</div>
+          <div class="info-value">Agentes IA · Prompt Eng · BI</div>
+        </div>
+        <div style="margin-bottom:18px">
+          <div class="info-label">EMBAIXADOR</div>
+          <div class="info-value">SCTI Goiás — Inovação</div>
+        </div>
+        <div>
+          <div class="info-label">BUSCANDO</div>
+          <div class="info-value">Colaborações de impacto com IA</div>
+        </div>
+      </div>
+    </div>
+    <div class="about-quote">
+      "A tecnologia é a ferramenta. As pessoas são o propósito."
+    </div>
+  </div>
+</section>
+
+<!-- ══════════ FORMAÇÃO ══════════ -->
+<section id="education">
+  <div class="section-box reveal">
+    <h2 class="section-title">[ 02 ] FORMAÇÃO ACADÊMICA</h2>
+    <div class="edu-grid">
+      <div class="edu-card">
+        <div class="edu-level">GRADUAÇÃO</div>
+        <div class="edu-sigla">UEG</div>
+        <div class="edu-nome">Universidade Estadual de Goiás</div>
+        <div class="edu-curso">Tecnologia &amp; Gestão</div>
+      </div>
+      <div class="edu-card">
+        <div class="edu-level">TÉCNICO / SUPERIOR</div>
+        <div class="edu-sigla">IFMG</div>
+        <div class="edu-nome">Instituto Federal de Minas Gerais</div>
+        <div class="edu-curso">Tecnologia da Informação</div>
+      </div>
+      <div class="edu-card">
+        <div class="edu-level">TÉCNICO / SUPERIOR</div>
+        <div class="edu-sigla">IFMT</div>
+        <div class="edu-nome">Instituto Federal de Mato Grosso</div>
+        <div class="edu-curso">Ciência de Dados</div>
+      </div>
+      <div class="edu-card">
+        <div class="edu-level">ESPECIALIZAÇÃO / MBA</div>
+        <div class="edu-sigla">USP ESALQ</div>
+        <div class="edu-nome">Escola Superior de Agricultura — Luiz de Queiroz</div>
+        <div class="edu-curso">Data Science &amp; Analytics</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════ STACK ══════════ -->
+<section id="skills">
+  <div class="section-box reveal">
+    <h2 class="section-title">[ 03 ] STACK</h2>
+
+    <div class="skill-group">
+      <div class="skill-group-label">▌ DADOS &amp; ANALYTICS</div>
+      <div class="tags">
+        <span class="tag">Python</span>
+        <span class="tag">SQL</span>
+        <span class="tag">Power BI</span>
+        <span class="tag">Pandas</span>
+        <span class="tag">NumPy</span>
+        <span class="tag">Scikit-learn</span>
+        <span class="tag">Jupyter</span>
+        <span class="tag">SAP</span>
+      </div>
+    </div>
+
+    <div class="skill-group">
+      <div class="skill-group-label">▌ INTELIGÊNCIA ARTIFICIAL &amp; LLMs</div>
+      <div class="tags">
+        <span class="tag">OpenAI</span>
+        <span class="tag">Claude API</span>
+        <span class="tag">LangChain</span>
+        <span class="tag">LangGraph</span>
+        <span class="tag">CrewAI</span>
+        <span class="tag">AutoGen</span>
+        <span class="tag">RAG Pipelines</span>
+        <span class="tag">Embeddings</span>
+        <span class="tag">FAISS</span>
+      </div>
+    </div>
+
+    <div class="skill-group">
+      <div class="skill-group-label">▌ AUTOMAÇÃO &amp; ENGENHARIA DE PROMPTS</div>
+      <div class="tags">
+        <span class="tag">Prompt Engineering</span>
+        <span class="tag">n8n</span>
+        <span class="tag">Make.com</span>
+        <span class="tag">GitHub Actions</span>
+        <span class="tag">Multi-Agent Systems</span>
+        <span class="tag">LLMOps</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════ PROJETOS ══════════ -->
+<section id="projects">
+  <div class="section-box reveal">
+    <h2 class="section-title">[ 04 ] PROJETOS</h2>
+    <div class="proj-grid">
+      <div class="proj-card">
+        <div class="proj-num">// 01</div>
+        <div class="proj-title">AI Agent Orchestrator</div>
+        <div class="proj-desc">Pipeline multi-agente para automação de relatórios BI com LLMs e orquestração CrewAI aplicada a processos de negócio.</div>
+        <div class="proj-tags">
+          <span class="proj-tag">Python</span>
+          <span class="proj-tag">CrewAI</span>
+          <span class="proj-tag">LangChain</span>
+          <span class="proj-tag">OpenAI</span>
+        </div>
+      </div>
+      <div class="proj-card">
+        <div class="proj-num">// 02</div>
+        <div class="proj-title">Power BI + LLM</div>
+        <div class="proj-desc">Dashboard inteligente com análise em linguagem natural e geração automática de insights acionáveis por IA generativa.</div>
+        <div class="proj-tags">
+          <span class="proj-tag">Power BI</span>
+          <span class="proj-tag">Python</span>
+          <span class="proj-tag">OpenAI API</span>
+        </div>
+      </div>
+      <div class="proj-card">
+        <div class="proj-num">// 03</div>
+        <div class="proj-title">RAG Document Pipeline</div>
+        <div class="proj-desc">Sistema corporativo de Q&amp;A sobre documentos com extração, indexação semântica e busca por embeddings via FAISS.</div>
+        <div class="proj-tags">
+          <span class="proj-tag">LangChain</span>
+          <span class="proj-tag">FAISS</span>
+          <span class="proj-tag">Claude API</span>
+          <span class="proj-tag">RAG</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════ CONTATO ══════════ -->
+<section id="contact">
+  <div class="section-box reveal">
+    <h2 class="section-title">[ 05 ] CONTATO</h2>
+
+    <div class="cv-center">
+      <a href="cv.pdf" download class="btn-cv">📄 BAIXAR CURRÍCULO</a>
+    </div>
+
+    <div class="contact-links">
+      <a href="https://www.linkedin.com/in/mauro-andrade-5a782147" target="_blank" rel="noopener" class="contact-link">
+        [LI] LinkedIn — Mauro Andrade
+      </a>
+      <a href="https://github.com/mhaurinho" target="_blank" rel="noopener" class="contact-link">
+        [GH] GitHub — mhaurinho
+      </a>
+      <a href="mailto:powerbiestrategico@jspecas.com.br" class="contact-link">
+        [✉] powerbiestrategico@jspecas.com.br
+      </a>
+    </div>
+
+    <div class="contact-status">
+      > SISTEMA ONLINE — AGUARDANDO CONEXÃO...
+    </div>
+  </div>
+</section>
+
+<!-- ══════════ FOOTER ══════════ -->
+<footer>
+  <div class="footer-quote">
+    "You take the blue pill — the story ends.<br>
+    You take the red pill — you stay in Wonderland,<br>
+    and I show you <span>how deep the rabbit hole goes.</span>"
+    <br><br>— Morpheus, <em>The Matrix</em> (1999)
+  </div>
+  <br>
+  <div>© 2026 Mauro Andrade · mhaurinho.github.io</div>
+</footer>
+
+<script>
+// ══════════════════════════════════════════
+//  MATRIX RAIN — Canvas API
+// ══════════════════════════════════════════
+const canvas = document.getElementById('matrix-canvas');
+const ctx    = canvas.getContext('2d');
+
+const CHARS    = 'ｦｧｨｩｪｫｬｭｮｯｱｲｳｴｵｶｷｸｹｺｻｼｽｾｿﾀﾁﾂﾃﾄﾅﾆﾇﾈﾉﾊﾋﾌﾍﾎﾏﾐﾑﾒﾓﾔﾕﾖﾗﾘﾙﾚﾛﾜﾝ0123456789ABCEFZ';
+const FS       = 14;
+let drops      = [];
+
+function initCanvas() {
+  canvas.width  = window.innerWidth;
+  canvas.height = window.innerHeight;
+  const cols = Math.floor(canvas.width / FS);
+  drops = Array.from({ length: cols }, () => Math.random() * -(canvas.height / FS));
+}
+
+function drawRain() {
+  // Fade trail
+  ctx.fillStyle = 'rgba(0,0,0,0.048)';
+  ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+  ctx.font = `${FS}px "Courier New"`;
+
+  for (let i = 0; i < drops.length; i++) {
+    const char = CHARS[Math.floor(Math.random() * CHARS.length)];
+    const x    = i * FS;
+    const y    = Math.floor(drops[i]) * FS;
+
+    if (y >= 0 && y < canvas.height) {
+      // Head: near white
+      ctx.fillStyle = '#EEFFEE';
+      ctx.fillText(char, x, y);
+      // One step behind: bright green
+      if (y - FS >= 0) {
+        ctx.fillStyle = '#00FF41';
+        ctx.fillText(CHARS[Math.floor(Math.random() * CHARS.length)], x, y - FS);
+      }
+    }
+
+    drops[i] += 0.55;
+    if (drops[i] * FS > canvas.height && Math.random() > 0.974) {
+      drops[i] = 0;
+    }
+  }
+  requestAnimationFrame(drawRain);
+}
+
+initCanvas();
+drawRain();
+
+let resizeT;
+window.addEventListener('resize', () => {
+  clearTimeout(resizeT);
+  resizeT = setTimeout(initCanvas, 220);
+});
+
+// ══════════════════════════════════════════
+//  TYPING ANIMATION — Hero role
+// ══════════════════════════════════════════
+const ROLES   = ['DATA SCIENTIST','AI ENGINEER','BI ANALYST','PROMPT ENGINEER','LLM ARCHITECT','INNOVATION AMBASSADOR'];
+let rIdx      = 0, cIdx = 0, deleting = false;
+const typingEl = document.getElementById('typing-text');
+
+function type() {
+  const cur = ROLES[rIdx];
+  if (!deleting) {
+    typingEl.textContent = cur.slice(0, ++cIdx);
+    if (cIdx === cur.length) { deleting = true; setTimeout(type, 1900); return; }
+  } else {
+    typingEl.textContent = cur.slice(0, --cIdx);
+    if (cIdx === 0) { deleting = false; rIdx = (rIdx + 1) % ROLES.length; }
+  }
+  setTimeout(type, deleting ? 52 : 88);
+}
+type();
+
+// ══════════════════════════════════════════
+//  SCROLL REVEAL — IntersectionObserver
+// ══════════════════════════════════════════
+const observer = new IntersectionObserver(entries => {
+  entries.forEach(e => {
+    if (e.isIntersecting) {
+      e.target.classList.add('visible');
+      observer.unobserve(e.target);
+    }
+  });
+}, { threshold: 0.1 });
+
+document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+</script>
+
+</body>
+</html>
