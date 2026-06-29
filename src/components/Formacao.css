@@ -1,0 +1,37 @@
+.edu-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 18px;
+}
+
+.edu-card { }
+
+.edu-nivel {
+  display: inline-block;
+  font-size: 0.68rem;
+  padding: 2px 10px;
+  border: 1px solid var(--green3);
+  color: var(--green3);
+  letter-spacing: 1.5px;
+  margin-bottom: 14px;
+}
+
+.edu-sigla {
+  font-size: 1.15rem;
+  color: var(--green);
+  font-weight: normal;
+  letter-spacing: 2px;
+  margin-bottom: 6px;
+}
+
+.edu-nome {
+  font-size: 0.75rem;
+  color: var(--green3);
+  margin-bottom: 10px;
+  line-height: 1.5;
+}
+
+.edu-curso {
+  font-size: 0.9rem;
+  color: var(--text3);
+}

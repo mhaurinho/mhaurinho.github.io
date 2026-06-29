@@ -1,0 +1,174 @@
+.app {
+  position: relative;
+}
+
+/* CRT scanline overlay */
+.scanlines {
+  position: fixed;
+  inset: 0;
+  background: repeating-linear-gradient(
+    0deg,
+    transparent,
+    transparent 2px,
+    rgba(0, 0, 0, 0.035) 2px,
+    rgba(0, 0, 0, 0.035) 4px
+  );
+  pointer-events: none;
+  z-index: 999;
+}
+
+/* Section layout */
+.section {
+  padding: 110px 24px;
+}
+
+.section-box {
+  max-width: 960px;
+  margin: 0 auto;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  padding: 54px 64px;
+  box-shadow: 0 0 60px rgba(0, 255, 65, 0.04), inset 0 0 60px rgba(0, 0, 0, 0.3);
+}
+
+.section-title {
+  font-size: 1.15rem;
+  color: var(--green);
+  letter-spacing: 5px;
+  margin-bottom: 40px;
+  padding-bottom: 14px;
+  border-bottom: 1px solid var(--green3);
+  text-shadow: 0 0 12px rgba(0, 255, 65, 0.4);
+}
+
+/* Shared card style */
+.card {
+  border: 1px solid var(--border);
+  padding: 24px 22px;
+  background: rgba(0, 255, 65, 0.02);
+  transition: border-color 0.3s, box-shadow 0.3s, transform 0.3s;
+  position: relative;
+  overflow: hidden;
+}
+
+.card::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: -100%;
+  width: 100%;
+  height: 2px;
+  background: linear-gradient(90deg, transparent, var(--green), transparent);
+  transition: left 0.5s;
+}
+
+.card:hover {
+  border-color: var(--green);
+  box-shadow: 0 0 24px rgba(0, 255, 65, 0.12);
+}
+
+.card:hover::after {
+  left: 100%;
+}
+
+/* Tag pills */
+.tag {
+  display: inline-block;
+  padding: 5px 13px;
+  border: 1px solid var(--border);
+  color: var(--text2);
+  font-size: 0.78rem;
+  letter-spacing: 1px;
+  font-family: var(--font);
+  transition: border-color 0.2s, color 0.2s, background 0.2s, box-shadow 0.2s;
+  cursor: default;
+}
+
+.tag:hover {
+  border-color: var(--green);
+  color: var(--green);
+  background: rgba(0, 255, 65, 0.05);
+  box-shadow: 0 0 10px rgba(0, 255, 65, 0.1);
+}
+
+/* Buttons */
+.btn-main {
+  display: inline-block;
+  padding: 13px 32px;
+  background: var(--green);
+  color: #000;
+  border: 2px solid var(--green);
+  font-family: var(--font);
+  font-size: 0.88rem;
+  letter-spacing: 2.5px;
+  box-shadow: 0 0 24px rgba(0, 255, 65, 0.35);
+  transition: all 0.25s;
+  cursor: pointer;
+}
+
+.btn-main:hover {
+  background: transparent;
+  color: var(--green);
+  box-shadow: 0 0 44px rgba(0, 255, 65, 0.6);
+}
+
+.btn-ghost {
+  display: inline-block;
+  padding: 13px 32px;
+  background: transparent;
+  color: var(--green);
+  border: 2px solid var(--green);
+  font-family: var(--font);
+  font-size: 0.88rem;
+  letter-spacing: 2.5px;
+  transition: all 0.25s;
+  cursor: pointer;
+}
+
+.btn-ghost:hover {
+  background: rgba(0, 255, 65, 0.08);
+  box-shadow: 0 0 24px rgba(0, 255, 65, 0.3);
+}
+
+/* Footer */
+.app-footer {
+  position: relative;
+  z-index: 2;
+  text-align: center;
+  padding: 56px 24px;
+  border-top: 1px solid var(--green4);
+}
+
+.footer-quote {
+  color: var(--green3);
+  font-style: italic;
+  font-size: 0.82rem;
+  line-height: 1.9;
+  margin-bottom: 10px;
+}
+
+.footer-author {
+  color: var(--green4);
+  font-size: 0.78rem;
+  margin-bottom: 18px;
+}
+
+.footer-copy {
+  color: var(--green4);
+  font-size: 0.72rem;
+}
+
+/* Reveal animation */
+@keyframes revealUp {
+  from { opacity: 0; transform: translateY(28px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+.reveal {
+  animation: revealUp 0.7s ease both;
+}
+
+@media (max-width: 720px) {
+  .section-box { padding: 36px 22px; }
+  .section { padding: 80px 16px; }
+}
