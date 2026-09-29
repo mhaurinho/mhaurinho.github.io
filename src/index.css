@@ -1,40 +1,42 @@
 :root {
-  --green:    #00FF41;
-  --green2:   #00CC2E;
-  --green3:   #006615;
-  --green4:   #003308;
-  --surface:  rgba(0, 5, 0, 0.92);
-  --border:   #004400;
-  --text:     #00FF41;
-  --text2:    #00CC2E;
-  --text3:    #CCFFCC;
-  --text4:    #88AA88;
-  --font:     'Share Tech Mono', 'Courier New', monospace;
+  --bg: #03070a;
+  --green: #00ff9c;
+  --cyan: #19c6ff;
+  --text: #e8fff5;
+  --text2: #a9c9bc;
+  --muted: #6f8f84;
+  --line: rgba(0, 255, 156, 0.14);
+  --line2: rgba(0, 255, 156, 0.32);
+  --glass: rgba(6, 16, 14, 0.58);
+  --grad: linear-gradient(100deg, var(--green), var(--cyan));
+  --sans: 'Space Grotesk', system-ui, sans-serif;
+  --mono: 'JetBrains Mono', ui-monospace, monospace;
+  --radius: 18px;
 }
 
-*, *::before, *::after {
-  margin: 0;
-  padding: 0;
-  box-sizing: border-box;
-}
+*, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
 
-html {
-  scroll-behavior: smooth;
-}
+html { scroll-behavior: smooth; }
 
 body {
-  background: #000;
-  color: var(--green);
-  font-family: var(--font);
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--sans);
+  line-height: 1.6;
   overflow-x: hidden;
-  line-height: 1.65;
+  -webkit-font-smoothing: antialiased;
 }
 
-/* Scrollbar */
-::-webkit-scrollbar { width: 6px; }
-::-webkit-scrollbar-track { background: #000; }
-::-webkit-scrollbar-thumb { background: var(--green3); border-radius: 3px; }
-::-webkit-scrollbar-thumb:hover { background: var(--green2); }
+::selection { background: var(--green); color: #000; }
+::-webkit-scrollbar { width: 8px; }
+::-webkit-scrollbar-track { background: var(--bg); }
+::-webkit-scrollbar-thumb { background: #0c3a2a; border-radius: 4px; }
+::-webkit-scrollbar-thumb:hover { background: #10664a; }
 
 a { color: inherit; text-decoration: none; }
-button { font-family: var(--font); cursor: pointer; border: none; background: none; }
+button { font: inherit; color: inherit; cursor: pointer; border: none; background: none; }
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+}

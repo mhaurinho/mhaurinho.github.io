@@ -1,129 +1,77 @@
-import { useEffect, useRef, useState } from 'react'
-import './Hero.css'
+import { useEffect, useState } from 'react'
+import { LINKS, ROLES } from '../data'
 
-const CHARS = 'ｦｧｨｩｪｫｬｭｮｯｱｲｳｴｵｶｷｸｹｺｻｼｽｾｿﾀﾁﾂﾃﾄﾅﾆﾇﾈﾉﾊﾋﾌﾍﾎﾏﾐﾑﾒﾓﾔﾕﾖﾗﾘﾙﾚﾛﾜﾝ0123456789'
-const FS    = 14
+const GLYPHS = 'ｱｲｳｴｵｶｷｸｹｺ0123456789#$%&@<>/'
 
-const ROLES = [
-  'DATA SCIENTIST',
-  'BI ANALYST',
-  'PROMPT ENGINEER',
-  'LLM ARCHITECT',
-  'INNOVATION AMBASSADOR',
-]
+// Nome que "decodifica" letra a letra ao carregar
+function Scramble({ text }) {
+  const [out, setOut] = useState(text.replace(/\S/g, ' '))
+  useEffect(() => {
+    let frame = 0
+    const id = setInterval(() => {
+      frame++
+      setOut(
+        text
+          .split('')
+          .map((c, i) => (c === ' ' || frame > i * 2.2 + 8 ? c : GLYPHS[Math.floor(Math.random() * GLYPHS.length)]))
+          .join(''),
+      )
+      if (frame > text.length * 2.2 + 10) clearInterval(id)
+    }, 40)
+    return () => clearInterval(id)
+  }, [text])
+  return <>{out}</>
+}
 
 export default function Hero() {
-  const canvasRef           = useRef(null)
-  const dropsRef            = useRef([])
-  const [typed, setTyped]   = useState('')
-  const [rIdx,  setRIdx]    = useState(0)
-  const [del,   setDel]     = useState(false)
+  const [typed, setTyped] = useState('')
+  const [rIdx, setRIdx] = useState(0)
+  const [del, setDel] = useState(false)
 
-  /* ── Matrix rain ── */
-  useEffect(() => {
-    const canvas = canvasRef.current
-    if (!canvas) return
-    const ctx = canvas.getContext('2d')
-    let animId
-
-    const init = () => {
-      canvas.width  = canvas.offsetWidth
-      canvas.height = canvas.offsetHeight
-      const cols    = Math.floor(canvas.width / FS)
-      dropsRef.current = Array.from({ length: cols }, () =>
-        Math.random() * -(canvas.height / FS)
-      )
-    }
-
-    const draw = () => {
-      ctx.fillStyle = 'rgba(0,0,0,0.05)'
-      ctx.fillRect(0, 0, canvas.width, canvas.height)
-      ctx.font = `${FS}px "Courier New"`
-
-      dropsRef.current.forEach((drop, i) => {
-        const char = CHARS[Math.floor(Math.random() * CHARS.length)]
-        const x    = i * FS
-        const y    = Math.floor(drop) * FS
-
-        if (y >= 0 && y < canvas.height) {
-          ctx.fillStyle = '#EEFFEE'
-          ctx.fillText(char, x, y)
-          if (y - FS >= 0) {
-            ctx.fillStyle = '#00FF41'
-            ctx.fillText(CHARS[Math.floor(Math.random() * CHARS.length)], x, y - FS)
-          }
-        }
-
-        dropsRef.current[i] += 0.55
-        if (dropsRef.current[i] * FS > canvas.height && Math.random() > 0.974)
-          dropsRef.current[i] = 0
-      })
-
-      animId = requestAnimationFrame(draw)
-    }
-
-    init()
-    draw()
-
-    let resizeT
-    const onResize = () => { clearTimeout(resizeT); resizeT = setTimeout(init, 200) }
-    window.addEventListener('resize', onResize)
-
-    return () => { cancelAnimationFrame(animId); window.removeEventListener('resize', onResize) }
-  }, [])
-
-  /* ── Typing effect ── */
   useEffect(() => {
     const cur = ROLES[rIdx]
-    const ms  = del ? 50 : 88
-    const id  = setTimeout(() => {
+    const id = setTimeout(() => {
       if (!del) {
         const next = cur.slice(0, typed.length + 1)
         setTyped(next)
-        if (next.length === cur.length) setTimeout(() => setDel(true), 1900)
+        if (next === cur) setTimeout(() => setDel(true), 1800)
       } else {
         const next = cur.slice(0, typed.length - 1)
         setTyped(next)
-        if (next.length === 0) {
+        if (!next) {
           setDel(false)
-          setRIdx(r => (r + 1) % ROLES.length)
+          setRIdx((r) => (r + 1) % ROLES.length)
         }
       }
-    }, ms)
+    }, del ? 40 : 80)
     return () => clearTimeout(id)
   }, [typed, rIdx, del])
 
   return (
-    <section id="hero" className="hero">
-      <canvas ref={canvasRef} className="hero-canvas" />
-      <div className="hero-overlay" />
-
+    <section id="hero" className="hero" data-shape="0">
       <div className="hero-content">
-        <p className="hero-pre">// 1999 //</p>
-        <h1 className="hero-matrix">THE MATRIX</h1>
-        <h2 className="hero-name">MAURO ANDRADE</h2>
-
+        <p className="eyebrow"><span className="pulse" /> Disponível para novos desafios · Goiânia, GO</p>
+        <h1 className="hero-name">
+          <span className="hero-first"><Scramble text="MAURO" /></span>
+          <span className="hero-last"><Scramble text="ANDRADE" /></span>
+        </h1>
         <div className="hero-role">
-          <span>{typed}</span>
-          <span className="hero-cursor">█</span>
+          <span className="mono">&gt;</span> {typed}<span className="hero-cursor">▍</span>
         </div>
-
-        <p className="hero-loc">&gt; GOIÂNIA, GO — BRASIL</p>
-
+        <p className="hero-sub">
+          Transformo dados dispersos em decisões — BI, automação e IA aplicada a operações comerciais e supply chain.
+        </p>
         <div className="hero-btns">
-          <button
-            className="btn-main"
-            onClick={() => document.getElementById('contato')?.scrollIntoView({ behavior: 'smooth' })}
-          >
-            &gt; CONECTAR
-          </button>
-          <a className="btn-ghost" href="/cv.pdf" download>
-            &gt; BAIXAR CV
-          </a>
+          <a className="btn btn-primary" href={LINKS.cv} download="CV_Mauro_Andrade.pdf">Baixar CV (PT)</a>
+          <a className="btn btn-ghost" href={LINKS.cvEn} download="CV_Mauro_Andrade_EN.pdf">Resume (EN)</a>
+          <a className="btn btn-icon" href={LINKS.linkedin} target="_blank" rel="noopener noreferrer" aria-label="LinkedIn">in</a>
+          <a className="btn btn-icon" href={LINKS.github} target="_blank" rel="noopener noreferrer" aria-label="GitHub">GH</a>
         </div>
-
-        <p className="hero-scroll">▼</p>
       </div>
+      <button className="hero-scroll" onClick={() => document.getElementById('perfil')?.scrollIntoView({ behavior: 'smooth' })}>
+        <span>role para explorar</span>
+        <i />
+      </button>
     </section>
   )
 }
